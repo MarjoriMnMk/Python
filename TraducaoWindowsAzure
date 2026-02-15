@@ -1,0 +1,77 @@
+!pip install azure-ai-translation-text
+from azure.ai.translation.text import TextTranslationClient
+from azure.core.credentials import AzureKeyCredential
+from azure.ai.translation.text.models import InputTextItem
+from azure.core.exceptions import HttpResponseError
+
+
+# CONFIGURAÇÕES (Obtidas no Portal do Azure)
+key = "CHAVE"
+endpoint = "ENDPOINT"
+region = "REGION"
+
+# 1. Autenticação
+credential = TranslatorCredential(key, region)
+text_translator = TextTranslationClient(endpoint=endpoint, credential=credential)
+
+# 2. Texto para traduzir
+text_to_translate = '''Words like violence
+Break the silence
+Come crashing in
+Into my little world
+
+Painful to me
+Pierce right through me
+Can't you understand?
+Oh, my little girl
+
+All I ever wanted
+All I ever needed is here in my arms
+Words are very unnecessary
+They can only do harm
+
+Vows are spoken
+To be broken
+Feelings are intense
+Words are trivial
+
+Pleasures remain
+So does the pain
+Words are meaningless
+And forgettable
+
+All I ever wanted
+All I ever needed is here in my arms
+Words are very unnecessary
+They can only do harm
+
+All I ever wanted
+All I ever needed is here in my arms
+Words are very unnecessary
+They can only do harm
+
+All I ever wanted
+All I ever needed is here in my arms
+Words are very unnecessary
+They can only do harm
+
+Enjoy the silence"'
+target_languages = ["pt-br"] # Idioma de destino (Português)
+
+# 3. Executaçã da tradução
+try:
+    input_text_elements = [InputTextItem(text=text_to_translate)]
+    response = text_translator.translate(
+        content=input_text_elements,
+        to=target_languages,
+        from_parameter="en"
+    )
+
+    # 4. Exibir resultado
+    translation = response[0]
+    print(f"Texto original: {text_to_translate}")
+    print(f"Traduzido ({translation.translations[0].to}): {translation.translations[0].text}")
+
+except HttpResponseError as exception:
+    print(f"Erro: {exception.error.code}")
+    print(f"Mensagem: {exception.error.message}")
